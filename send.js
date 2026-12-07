@@ -8,6 +8,9 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 
 const UTOVERE = { sanna: 'Sanna', emma: 'Emma' };
+// Stefan har sin egen profil i appen, men varsler på telefonen hans er registrert som «trener».
+const VOKSNE = { stefan: 'Stefan' };
+const VARSEL_TIL = { stefan: 'trener' };
 
 let sa;
 try { sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || ''); } catch { sa = null; }
@@ -77,9 +80,10 @@ async function daily(date) {
   const u = await db.collection('utovere').get();
   for (const d of u.docs) {
     const f = d.data().fodt || '';
-    if (UTOVERE[d.id] && f.slice(5) === md) {
+    const navn = UTOVERE[d.id] || VOKSNE[d.id];
+    if (navn && f.slice(5) === md) {
       const age = y - Number(f.slice(0, 4));
-      await send([d.id], `Gratulerer med dagen, ${UTOVERE[d.id]}! 🎉`, `Hipp hipp hurra! ${age} år i dag.`, './#oversikt');
+      await send([VARSEL_TIL[d.id] || d.id], `Gratulerer med dagen, ${navn}! 🎉`, `Hipp hipp hurra! ${age} år i dag.`, './#oversikt');
     }
   }
   // Høytider
@@ -88,7 +92,7 @@ async function daily(date) {
     : md === '05-17' ? ['🇳🇴 Gratulerer med dagen!', 'Hipp hipp hurra! Ha en riktig fin 17. mai.']
     : date === addDays(easter(y), -1) ? ['🐣 God påske!', 'Håper du får noen fine påskedager.']
     : null;
-  if (fest) await send(alle, fest[0], fest[1], './#oversikt');
+  if (fest) await send([...alle, 'trener'], fest[0], fest[1], './#oversikt');
   // Stevner om 3 dager
   const d3 = addDays(date, 3);
   const st = await db.collection('stevner').where('dato', '==', d3).get();

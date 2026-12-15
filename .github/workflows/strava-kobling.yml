@@ -1,0 +1,29 @@
+name: Koble til Strava
+
+on:
+  workflow_dispatch:
+    inputs:
+      kode:
+        description: 'Lim inn hele adressen (eller bare koden etter code=) fra nettleseren etter at du godkjente i Strava'
+        required: true
+
+concurrency:
+  group: varsler
+  cancel-in-progress: false
+
+jobs:
+  koble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: node strava.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_KODE: ${{ inputs.kode }}

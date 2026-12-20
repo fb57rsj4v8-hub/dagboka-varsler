@@ -1,5 +1,7 @@
 // Henter nye aktiviteter fra Strava til treningsdagboka (Stefans profil).
-// Kjøres av GitHub sammen med varslene (se varsler.yml), men henter høyst hvert 30. minutt.
+// Kjøres av GitHub sammen med varslene (se varsler.yml), omtrent hvert 10. minutt.
+// Lagrer også en kortvarig lesenøkkel (gyldig i ca. 6 timer) i innstillinger/stravatoken,
+// slik at knappen «Hent fra Strava nå» i appen kan hente direkte.
 // Første gang: kjør «Koble til Strava» (strava-kobling.yml) med koden fra Strava.
 //
 // VIKTIG: Repoet er offentlig, og loggen kan leses av alle.
@@ -9,7 +11,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 
 const HVEM = 'stefan';
 const DAGER_BAKOVER = 10;
-const MIN_PAUSE_MIN = 30;
+const MIN_PAUSE_MIN = 5;
 
 const ID = (process.env.STRAVA_CLIENT_ID || '').trim();
 const SECRET = (process.env.STRAVA_CLIENT_SECRET || '').trim();
@@ -68,6 +70,7 @@ async function hent() {
     access = t.access_token; exp = t.expires_at; refresh = t.refresh_token || refresh;
   }
   await hemmelig.set({ access, exp, refresh, sist: Date.now() }, { merge: true });
+  await db.doc('innstillinger/stravatoken').set({ access, exp, who: HVEM });
 
   const after = Math.floor((Date.now() - DAGER_BAKOVER * 864e5) / 1000);
   const list = [];

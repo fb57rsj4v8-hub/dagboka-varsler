@@ -2,8 +2,7 @@ name: Varsler
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
-  workflow_dispatch:
+        - cron: '3-59/10 * * * *'  workflow_dispatch:
 
 permissions:
   contents: write

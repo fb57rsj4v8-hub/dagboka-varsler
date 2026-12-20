@@ -26,6 +26,7 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       - name: Hent fra Strava
+        if: always()
         run: node strava.js
         continue-on-error: true
         env:

@@ -62,7 +62,8 @@ async function hent() {
   const snap = await hemmelig.get();
   const s = snap.exists ? snap.data() : null;
   if (!s || !s.refresh) { console.log('Strava er ikke koblet til ennå. Kjør «Koble til Strava» først.'); return; }
-  if (s.sist && Date.now() - s.sist < MIN_PAUSE_MIN * 60e3) return;
+  const manuell = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  if (!manuell && s.sist && Date.now() - s.sist < MIN_PAUSE_MIN * 60e3) return;
 
   let { access, exp, refresh } = s;
   if (!access || !exp || exp * 1000 < Date.now() + 5 * 60e3) {
